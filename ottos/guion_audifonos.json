@@ -1,0 +1,30 @@
+{
+ "eleven_voice": "qRUgOhnxGASxirG4fKjv",
+ "model": "eleven_multilingual_v2",
+ "settings": {
+  "stability": 0.42,
+  "similarity_boost": 0.8,
+  "style": 0.45,
+  "speed": 1.02
+ },
+ "say": {
+  "ArgomTech": "Árgom Tec",
+  "Bluetooth": "blutut",
+  "Otto's": "Otto's"
+ },
+ "scenes": [
+  "¿Seguís escuchando tu música… así?",
+  "¡Mejor escuchala ASÍ!",
+  "Audífonos ArgomTech Ultimate Sound Live.",
+  "Hasta cuarenta horas de música… y Bluetooth cinco punto tres.",
+  "Se cargan en dos horas por tipo C… y aíslan el ruido de la ciudad.",
+  "Esta Navidad… ¡que suene al MÁXIMO! Con Otto's."
+ ],
+ "pauses": [
+  0.25,
+  0.3,
+  0.25,
+  0.25,
+  0.3
+ ]
+}
