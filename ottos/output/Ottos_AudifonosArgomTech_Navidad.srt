@@ -1,43 +1,43 @@
 1
-00:00:00,300 --> 00:00:02,750
-¿Seguís escuchando tu música… así?
+00:00:00,300 --> 00:00:02,634
+¿Seguís escuchando tu música así?
 
 2
-00:00:02,755 --> 00:00:04,555
-¡Mejor escuchala ASÍ!
+00:00:02,634 --> 00:00:04,456
+¡Mejor escuchala así!
 
 3
-00:00:04,608 --> 00:00:07,291
+00:00:04,456 --> 00:00:08,044
 Audífonos ArgomTech Ultimate Sound Live.
 
 4
-00:00:07,298 --> 00:00:09,074
-Hasta cuarenta horas de música…
+00:00:08,044 --> 00:00:09,623
+Hasta cuarenta horas de música y
 
 5
-00:00:09,074 --> 00:00:11,513
-y Bluetooth cinco punto tres.
+00:00:09,623 --> 00:00:11,875
+Bluetooth cinco punto tres.
 
 6
-00:00:11,530 --> 00:00:12,807
+00:00:11,875 --> 00:00:13,164
 Se cargan en dos horas por
 
 7
-00:00:12,807 --> 00:00:13,817
-tipo C…
+00:00:13,164 --> 00:00:14,174
+tipo C,
 
 8
-00:00:13,817 --> 00:00:15,931
+00:00:14,174 --> 00:00:16,357
 y aíslan el ruido de la ciudad.
 
 9
-00:00:15,994 --> 00:00:16,900
-Esta Navidad…
+00:00:16,357 --> 00:00:17,529
+Esta Navidad,
 
 10
-00:00:16,900 --> 00:00:18,490
+00:00:17,529 --> 00:00:19,596
 ¡que suene al MÁXIMO!
 
 11
-00:00:18,490 --> 00:00:19,838
+00:00:19,596 --> 00:00:21,187
 Con Otto's.

@@ -2,8 +2,8 @@
 # Otto's — Audífonos ArgomTech Ultimate Sound Live: "Que esta Navidad suene al MÁXIMO". Voz David + música ElevenLabs.
 set -e
 cd "$(dirname "$0")/.."
-export VIDEO_BUILD="$PWD/ottos/build_audifonos" VO_TRIM=0.15 VO_GAP=0.22 VO_TAIL=1.2
-[ -f ottos/build_audifonos/voice.json ] || VIDEO_SCRIPT=ottos/guion_audifonos.json python3 src/voice_eleven.py
+export VIDEO_BUILD="$PWD/ottos/build_audifonos" VO_GAP=0 VO_TAIL=1.2
+[ -f ottos/build_audifonos/voice.json ] || VIDEO_SCRIPT=ottos/guion_audifonos.json python3 src/voice_continuo.py
 [ -f ottos/build_audifonos/music_el.mp3 ] || curl -s -o ottos/build_audifonos/music_el.mp3 -X POST \
   "https://api.elevenlabs.io/v1/music?output_format=mp3_44100_192" -H "xi-api-key: proxy-injected" -H "Content-Type: application/json" \
   -d '{"prompt":"Upbeat modern Christmas pop instrumental for a 20 second tech headphone commercial. Bright sleigh bells (jingle bells) throughout, punchy kick and claps, deep bass, sparkling glockenspiel and synth plucks, festive and energetic, 120 BPM. Starts immediately on the downbeat, no vocals, clean ending with a final bell hit.","music_length_ms":22000,"force_instrumental":true}'

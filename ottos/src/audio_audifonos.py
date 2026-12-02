@@ -2,7 +2,7 @@
 "¡Mejor escuchala ASÍ!" entra la música navideña con cascabeles (ElevenLabs Music) a todo volumen, con golpe,
 brillos y dings; el ruido de la ciudad se apaga en "aíslan el ruido".
 
-Uso: VIDEO_BUILD=$PWD/ottos/build_audifonos VO_TRIM=0.15 VO_GAP=0.22 VO_TAIL=1.2 python3 ottos/src/audio_audifonos.py
+Uso: VIDEO_BUILD=$PWD/ottos/build_audifonos VO_GAP=0 VO_TAIL=1.2 python3 ottos/src/audio_audifonos.py
 """
 import os
 import subprocess

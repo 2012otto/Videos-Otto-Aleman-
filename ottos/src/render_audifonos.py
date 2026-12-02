@@ -4,7 +4,7 @@ Ciudad futurista de noche estilo Tokio (animada): edificios de vidrio, pantallas
 Otto's, árboles con luces, carros, gente, piso mojado con reflejos y nieve. Los audífonos son la FOTO ORIGINAL
 (recortada), nunca dibujados. Nada de personajes de Otto Aleman ni Velto.
 Uso:
-  VIDEO_BUILD=$PWD/ottos/build_audifonos VO_TRIM=0.15 VO_GAP=0.22 VO_TAIL=1.2 \
+  VIDEO_BUILD=$PWD/ottos/build_audifonos VO_GAP=0 VO_TAIL=1.2 \
     python3 ottos/src/render_audifonos.py --out ottos/build_audifonos/video_mudo.mp4
 """
 import math
@@ -64,7 +64,7 @@ def headphones(c, x, y, w, t, rot=0.0, shine=None, glow_a=0.0, spin=0.0, shadow=
     c.drawImageRect(im, rect, R.SAMP, skia.Paint())
     if shine is not None and 0 <= shine <= 1:
         sx0 = lerp(-w * 0.9, w * 0.9, shine)
-        sp = P("#ffffff", shader=lin(sx0 - 70, -h, sx0 + 70, 0, [R.hexc("#ffffff", 0), R.hexc("#ffffff", 0.32), R.hexc("#ffffff", 0)]))
+        sp = P("#ffffff", shader=lin(sx0 - 50, -h, sx0 + 50, 0, [R.hexc("#ffffff", 0), R.hexc("#ffffff", 0.2), R.hexc("#ffffff", 0)]))
         sp.setBlendMode(skia.BlendMode.kSrcATop)
         c.drawRect(rect, sp)
     c.restore()
@@ -72,12 +72,13 @@ def headphones(c, x, y, w, t, rot=0.0, shine=None, glow_a=0.0, spin=0.0, shadow=
 
 
 def logo(c, x, y, w, card=True, a=1.0):
-    """Logo ORIGINAL de Otto's sobre tarjeta blanca (las letras negras necesitan fondo claro)."""
-    im = img("logo_ottos_original.webp")
+    """Logo ORIGINAL de Otto's (sin el eslogan) sobre fondo negro."""
+    im = img("logo_ottos_sin_eslogan.png")
     h = w * im.height() / im.width()
     if card:
-        rrect(c, x - w / 2 - 34, y - h / 2 - 30, x + w / 2 + 34, y + h / 2 + 30, 26, P("#000000", alpha=0.35 * a, blur=16))
-        rrect(c, x - w / 2 - 30, y - h / 2 - 26, x + w / 2 + 30, y + h / 2 + 26, 24, P("#ffffff", alpha=a))
+        rrect(c, x - w / 2 - 40, y - h / 2 - 34, x + w / 2 + 40, y + h / 2 + 34, 26, P("#000000", alpha=0.4 * a, blur=18))
+        rrect(c, x - w / 2 - 36, y - h / 2 - 30, x + w / 2 + 36, y + h / 2 + 30, 24, P("#050507", alpha=a))
+        rrect(c, x - w / 2 - 36, y - h / 2 - 30, x + w / 2 + 36, y + h / 2 + 30, 24, P("#ffffff", "stroke", 3, alpha=0.18 * a))
     p = skia.Paint()
     p.setAlphaf(a)
     c.drawImageRect(im, RECT(x - w / 2, y - h / 2, x + w / 2, y + h / 2), R.SAMP, p)
@@ -105,16 +106,10 @@ def lights_tree(c, x, y, s, t, seed):
 
 def screen(c, x0, y0, x1, y1, t, kind):
     """Pantalla gigante en un edificio con el logo original de Otto's."""
-    rrect(c, x0 - 10, y0 - 10, x1 + 10, y1 + 10, 6, P("#101018"))
-    if kind == "red":
-        c.drawRect(RECT(x0, y0, x1, y1), P(RED, shader=lin(x0, y0, x1, y1, ["#ff2a3a", "#b8001a"])))
-    else:
-        c.drawRect(RECT(x0, y0, x1, y1), P("#ffffff"))
-    w = (x1 - x0) * 0.8
-    logo(c, (x0 + x1) / 2, (y0 + y1) / 2, w, card=(kind == "red"))
-    glow(c, R.RES.glow_white, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.8, 0.12 + 0.04 * math.sin(t * 3))
-    for yy in range(int(y0), int(y1), 6):  # textura LED
-        c.drawLine(x0, yy, x1, yy, P("#000000", "stroke", 1, alpha=0.06))
+    rrect(c, x0 - 10, y0 - 10, x1 + 10, y1 + 10, 6, P("#3a3a44"))
+    c.drawRect(RECT(x0, y0, x1, y1), P("#050507"))
+    glow(c, R.RES.glows["rose"], (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.6, 0.18 + 0.05 * math.sin(t * 3))
+    logo(c, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.82, card=False)
 
 
 def building(c, x0, x1, top, t, seed, base="#1a2440", warm=0.6):
@@ -173,7 +168,18 @@ def snow(c, t, n=80, seed=3, speed=110, x0=-700, x1=1800):
         oval(c, x, y, sz, sz, P("#ffffff", alpha=0.8))
 
 
-def city(c, t, people=True, cars=True):
+def city(c, t, people=True, cars=True, blur=5.0):
+    if blur > 0.3:
+        p = skia.Paint()
+        p.setImageFilter(skia.ImageFilters.Blur(blur, blur))
+        c.saveLayer(None, p)
+        city_(c, t, people, cars)
+        c.restore()
+    else:
+        city_(c, t, people, cars)
+
+
+def city_(c, t, people=True, cars=True):
     c.drawRect(RECT(-900, -900, 2000, 1500), P("#0a1636", shader=lin(0, -900, 0, 1500, ["#030818", "#0c1c48", "#26346a"])))
     # fondo lejano
     r = rng(1)
@@ -183,45 +189,36 @@ def city(c, t, people=True, cars=True):
         c.drawRect(RECT(x0, top, x0 + 170, 1500), P("#111a34"))
         for yy in range(int(top) + 20, 1450, 40):
             for k in range(3):
-                if r.random() < 0.4:
-                    c.drawRect(RECT(x0 + 20 + k * 50, yy, x0 + 44 + k * 50, yy + 20), P("#ffd890", alpha=0.35))
+                if r.random() < 0.15:
+                    c.drawRect(RECT(x0 + 20 + k * 50, yy, x0 + 44 + k * 50, yy + 20), P("#ffd890", alpha=0.22))
     # torre del centro con pantalla
-    building(c, 390, 690, 380, t, 7, "#1c2a50", 0.5)
+    building(c, 390, 690, 380, t, 7, "#1c2a50", 0.18)
 
     # edificios laterales grandes
-    building(c, -900, 230, -200, t, 3, "#182440", 0.65)
-    building(c, 860, 2000, -100, t, 4, "#1a2848", 0.65)
-    screen(c, 20, 560, 330, 760, t, "white")
-    screen(c, 750, 600, 1060, 800, t, "red")
-    screen(c, -560, 300, -100, 560, t, "red")
-    screen(c, 1180, 300, 1640, 560, t, "white")
-    # bandera navideña en postes
-    for x in (240, 850):
-        c.drawLine(x, 1500, x, 1060, P("#2a2a34", "stroke", 10))
-        rrect(c, x + 6, 1080, x + 66, 1230, 6, P(RED))
-        snowflake(c, x + 36, 1155, 20)
+    building(c, -900, 230, -200, t, 3, "#182440", 0.22)
+    building(c, 860, 2000, -100, t, 4, "#1a2848", 0.22)
+    screen(c, 20, 600, 330, 760, t, "")
+    screen(c, 750, 640, 1060, 800, t, "")
     # piso mojado
     c.drawRect(RECT(-900, 1500, 2000, 2600), P("#141822", shader=lin(0, 1500, 0, 2400, ["#2a2a3a", "#0c0e16"])))
-    for i in range(-6, 14):  # paso de cebra
-        c.drawLine(-200 + i * 110, 1540, -260 + i * 130, 1600, P("#ffffff", "stroke", 26, alpha=0.18))
     # árboles con luces
-    for i, x in enumerate((-300, 120, 960, 1380)):
+    for i, x in enumerate((60, 1020)):
         lights_tree(c, x, 1520, 1.0, t, 30 + i)
     if cars:
-        for i in range(3):
+        for i in range(2):
             x = -600 + ((t * (260 + 60 * i) + i * 700) % 2600)
             car(c, x, 1560 + i * 12, 0.7, ["#c8c8d0", "#1a1a22", "#a01020"][i], t)
     if people:
         rr = rng(9)
-        for i in range(14):
+        for i in range(7):
             d = 1 if i % 2 else -1
             sp = 50 + 40 * rr.random()
             x = (-700 + rr.random() * 2600 + d * t * sp) % 2600 - 700
             y = 1600 + rr.random() * 160
             walker(c, x, y, 0.85 + (y - 1600) / 400, t, ["#3a2a2a", "#d8c8b0", "#2a3040", "#5a1a20", "#202020"][i % 5], i)
     # reflejos de las pantallas en el piso
-    for (x0, x1, col) in ((20, 330, "#ffffff"), (750, 1060, RED)):
-        c.drawRect(RECT(x0, 1620, x1, 2100), P(col, shader=lin(0, 1620, 0, 2100, [R.hexc(col, 0.18), R.hexc(col, 0)])))
+    for (x0, x1, col) in ((20, 330, RED), (750, 1060, RED)):
+        c.drawRect(RECT(x0, 1620, x1, 2100), P(col, shader=lin(0, 1620, 0, 2100, [R.hexc(col, 0.12), R.hexc(col, 0)])))
 
 
 def snowflake(c, x, y, r):
@@ -326,12 +323,12 @@ def s1(k):  # ¡Mejor escuchala ASÍ!  → regalo, brillan los audífonos
 
     def draw(c):
         city(c, k.t)
-        snow(c, k.t)
+        snow(c, k.t, 40)
         gift_box(c, 540, 1640, 1.0, ok, k.t)
         if hk > 0:
             yy = lerp(1500, 1330, back_out(hk, 1.3))
             headphones(c, 540, yy, lerp(300, 660, ease_out(hk)), k.t, glow_a=hk, shine=(k.lt - 0.9) / 0.6)
-            sparkles(c, 540, yy - 380, 520, k.t, 20, 4, hk)
+            sparkles(c, 540, yy - 380, 520, k.t, 8, 4, hk)
     big_text(["¡ASÍ!"], 330, prog(k.lt, k.w(2) - 0.1, k.w(2) + 0.25), size=230, cols=(RED,), stroke="#ffffff", rot=-4, shake=5)
     big_text(["¡MEJOR", "ESCUCHALA"], 160, prog(k.lt, k.w(0) - 0.1, k.w(1) + 0.2), size=90, cols=("#ffffff",), stroke=INK, rot=-3)
     z = lerp(1.25, 1.0, ease_out(clamp(k.lt / 0.7)))
@@ -344,9 +341,9 @@ def s2(k):  # el nombre
         snow(c, k.t, 60, 5)
         pedestal(c, 540, 1500, 760, k.t)
         headphones(c, 540, 1500, 640, k.t, glow_a=0.6, spin=0.35 * math.sin(k.lt * 1.6), shine=(k.lt - 0.4) / 0.9)
-        sparkles(c, 540, 1150, 420, k.t, 14, 6, 0.8)
+        
     big_text(["ArgomTech"], 200, prog(k.lt, k.w(1) - 0.1, k.w(1) + 0.3), size=130, cols=("#ffffff",), stroke=INK, rot=-2)
-    big_text(["ULTIMATE", "SOUND", "LIVE"], 350, prog(k.lt, k.w(2) - 0.1, k.w(4) + 0.3), size=110, cols=(RED, "#ffffff", GOLD), stroke=INK, rot=-2)
+    big_text(["ULTIMATE", "SOUND", "LIVE"], 350, prog(k.lt, k.w(2) - 0.15, k.w(2) + 0.6), size=110, cols=(RED, "#ffffff", GOLD), stroke=INK, rot=-2)
     e = ease_in_out(clamp(k.lt / max(k.D, .1)))
     return lerp(0.95, 1.05, e), lerp(520, 560, e), lerp(1150, 1120, e), lerp(2, -1, e), draw
 
@@ -413,8 +410,8 @@ def usb_c(c, x, y, s, k):
 
 
 def noise_rings(c, x, y, t, a):
-    for i in range(6):
-        u = (t * 0.9 + i / 6) % 1
+    for i in range(3):
+        u = (t * 0.7 + i / 3) % 1
         rr = 80 + u * 300
         p = skia.Path()
         for j in range(40):
@@ -422,7 +419,7 @@ def noise_rings(c, x, y, t, a):
             rj = rr + 14 * math.sin(j * 5 + t * 20)
             (p.moveTo if j == 0 else p.lineTo)(x + math.cos(ang) * rj, y + math.sin(ang) * rj)
         p.close()
-        c.drawPath(p, P("#ff8a3a", "stroke", 6, alpha=(1 - u) * 0.6 * a))
+        c.drawPath(p, P("#ff8a3a", "stroke", 4, alpha=(1 - u) * 0.4 * a))
 
 
 def s4(k):  # carga tipo C en 2 horas + aíslan el ruido de la ciudad
@@ -462,11 +459,11 @@ def s5(k):  # Esta Navidad… ¡que suene al MÁXIMO! Con Otto's
 
     def draw(c):
         city(c, k.t)
-        snow(c, k.t, 110, 12, 130)
+        snow(c, k.t, 50, 12, 110)
         pedestal(c, 540, 1500, 720, k.t)
         headphones(c, 540, 1500, 600, k.t, glow_a=0.8, spin=0.25 * math.sin(k.lt * 1.4), shine=((k.lt - 0.3) % 1.6) / 0.8)
-        sparkles(c, 540, 1180, 440, k.t, 18, 9)
-        for i in range(8):  # fuegos artificiales
+        sparkles(c, 540, 1180, 440, k.t, 6, 9)
+        for i in range(4):  # fuegos artificiales
             ft = (k.lt * 0.9 + i * 0.37) % 1.4
             if ft < 1:
                 fx, fy = 100 + (i * 263) % 880, 300 + (i * 157) % 500
@@ -487,7 +484,7 @@ def s5(k):  # Esta Navidad… ¡que suene al MÁXIMO! Con Otto's
         c.save()
         c.translate(540, 1560)
         c.scale(s, s)
-        logo(c, 0, 0, 640, card=True)
+        logo(c, 0, 0, 600, card=True)
         c.restore()
     OVER.append(lg)
     return punch(k, (1, 5, 7), lerp(1.05, 0.98, ease_out(clamp(k.lt / max(k.D, .1))))), 540, 1050, 0, draw
